@@ -182,4 +182,77 @@ public class KillEffectsFeature extends Feature {
         float a = flashStrength.f() * (1f - dt / 350f);
         g.fill(0, 0, g.guiWidth(), g.guiHeight(), Draw.alpha(0xFF000000 | colorAt(0f), a));
     }
+
+    @Override
+    public int previewHeight() {
+        return 84;
+    }
+
+    @Override
+    public void drawPreview(GuiGraphics g, int x, int y, int w, int h, float fade) {
+        Draw.rrect(g, x, y, w, h, 6, Draw.alpha(0xFF0A0B0F, fade));
+        long dMs = (long) (duration.get() * 1000);
+        long ms = System.currentTimeMillis() % (dMs + 700);
+        float t = Math.min(1f, ms / (float) dMs);
+        float ease = 1f - (1f - t) * (1f - t);
+        float al = (1f - t) * fade;
+        int cx = x + w / 2, cy = y + h / 2 + 8;
+        float sz = size.f();
+        int n = Math.min(40, Math.max(8, amount.i() / 4));
+        int base = color.argb();
+        boolean rb = rainbow.get();
+
+        // ударная волна
+        if (!mode.is("Lightning") && !mode.is("Soul")) {
+            for (int k = 0; k < 28; k++) {
+                double a = k * Math.PI * 2 / 28;
+                float rr = (8 + 30 * sz * ease);
+                int col = rb ? Draw.hsv(k / 28f + t, 0.75f, 1f) : base;
+                Draw.glowDot(g, (float) (cx + Math.cos(a) * rr), (float) (cy + 14 + Math.sin(a) * rr * 0.28), 1f, col, al * 0.8f);
+            }
+        }
+        switch (mode.get()) {
+            case "Lightning" -> {
+                if (t < 0.5f) {
+                    int seed = (int) (ms / 70);
+                    float px = cx;
+                    for (int yy = cy + 14; yy > y + 4; yy -= 3) {
+                        px += (float) (Draw.rand(seed * 31 + yy) - 0.5) * 7f;
+                        px = Math.max(cx - 14, Math.min(cx + 14, px));
+                        Draw.glowDot(g, px, yy, 1.3f, rb ? Draw.hsv(yy / 90f, 0.6f, 1f) : base, (1f - t * 2f) * fade);
+                    }
+                }
+            }
+            case "Soul" -> {
+                for (int k = 0; k < n; k++) {
+                    float px = cx + (float) (Draw.rand(k) - 0.5) * 36f;
+                    float py = cy + 12 - t * (20 + 36 * (float) Draw.rand(k + 50));
+                    Draw.glowDot(g, px, py, 1.4f, rb ? Draw.hsv(k * 0.05f, 0.5f, 1f) : 0xFF7FE8FF, al);
+                }
+            }
+            case "Spiral" -> {
+                for (int s = 0; s < 2; s++) {
+                    for (int k = 0; k < 4; k++) {
+                        float tt = Math.max(0f, t - k * 0.02f);
+                        double a = tt * 14 + s * Math.PI;
+                        Draw.glowDot(g, (float) (cx + Math.cos(a) * 14 * sz * 0.6), cy + 12 - tt * 50 + (float) Math.sin(a) * 3f,
+                                1.4f, rb ? Draw.hsv(tt + s * 0.5f, 0.75f, 1f) : base, (1f - tt * 0.6f) * fade);
+                    }
+                }
+            }
+            default -> {
+                boolean fw = mode.is("Fireworks");
+                for (int k = 0; k < n; k++) {
+                    double ang = Draw.rand(k) * Math.PI * 2;
+                    double el = Draw.rand(k + 100) * 2 - 1;
+                    double sp = (0.4 + Draw.rand(k + 200) * 0.6) * sz * (fw ? 38 : 30);
+                    double r = sp * ease;
+                    float px = (float) (cx + Math.cos(ang) * Math.sqrt(1 - el * el) * r);
+                    float py = (float) (cy + el * r * 0.7 + t * t * 14);
+                    int col = rb ? Draw.hsv(k * 0.03f + t, 0.75f, 1f) : base;
+                    Draw.glowDot(g, px, py, 1.6f * (1f - t * 0.6f), col, al);
+                }
+            }
+        }
+    }
 }

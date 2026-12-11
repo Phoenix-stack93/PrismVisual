@@ -76,6 +76,15 @@ public abstract class Feature {
     public void overlay(GuiGraphics g, Minecraft mc) {
     }
 
+    /** Высота окна предпросмотра в настройках модуля (0 — без предпросмотра). */
+    public int previewHeight() {
+        return 0;
+    }
+
+    /** Рисует живой предпросмотр эффекта в меню. */
+    public void drawPreview(GuiGraphics g, int x, int y, int w, int h, float fade) {
+    }
+
     protected void onEnable() {
     }
 

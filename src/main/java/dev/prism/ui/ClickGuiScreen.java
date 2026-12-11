@@ -27,7 +27,7 @@ import java.util.Locale;
 /** Главное меню: верхние вкладки, сетка модулей в две колонки, страница настроек модуля. */
 public class ClickGuiScreen extends Screen {
     private static final int T_TAB = 0, T_ROW = 1, T_DOTS = 2, T_BOOL = 3, T_SLIDER = 4, T_MODE = 5,
-            T_HUE = 6, T_SWATCH = 7, T_SEARCH = 8, T_RESET = 9, T_GEAR = 10, T_BACK = 11, T_DETAIL_TOGGLE = 12;
+            T_HUE = 6, T_SWATCH = 7, T_SEARCH = 8, T_RESET = 9, T_GEAR = 10, T_BACK = 11, T_DETAIL_TOGGLE = 12, T_HELP = 13;
     private static final int[] SWATCHES = {0x7C5CFF, 0xFF4D6D, 0xFFB703, 0x2EC4B6, 0x4CC9F0, 0x80ED99, 0xFFFFFF, 0xFF8FA3};
 
     private record Hit(int x, int y, int w, int h, int type, Object obj, int arg, boolean content) {
@@ -54,6 +54,8 @@ public class ClickGuiScreen extends Screen {
     private Object dragObj;
     private int dragX, dragW;
     private int listY, listH;
+    private String tip;
+    private int tipX, tipY;
 
     public ClickGuiScreen() {
         super(Component.literal("Prism Visuals"));
@@ -123,6 +125,7 @@ public class ClickGuiScreen extends Screen {
         int ph = Math.min(Mth.clamp((int) (pw * 0.64f), 250, 360), vh - 10);
         int px = (vw - pw) / 2, py = (vh - ph) / 2;
         hits.clear();
+        tip = null;
 
         float op = Theme.opacity();
         int accent = Theme.accent(0f);
@@ -139,6 +142,7 @@ public class ClickGuiScreen extends Screen {
         if (open != null) total = drawDetail(g, open, px + 14, listY - Math.round(scroll), pw - 28, vmx, vmy, dts, accent);
         else total = drawGrid(g, px + 14, listY - Math.round(scroll), pw - 28, vmx, vmy, dts, accent);
         g.disableScissor();
+        if (tip != null) drawTip(g, px, py, pw);
 
         float maxScroll = Math.max(0, total - listH);
         scrollTarget = Mth.clamp(scrollTarget, 0f, maxScroll);
@@ -240,10 +244,48 @@ public class ClickGuiScreen extends Screen {
                 g.fill(right - 6, cy + 10, right - 4, cy + 12, c(dc));
                 g.fill(right - 1, cy + 10, right + 1, cy + 12, c(dc));
                 hits.add(new Hit(right - 14, cy + 3, 16, 16, T_DOTS, m, 0, true));
+                right -= 22;
+            }
+            // значок «?» с описанием
+            int hx = right - 12, hy = cy + 5;
+            boolean qh = inside(mx, my, hx - 2, hy - 2, 16, 16) && my >= listY && my < listY + listH;
+            Draw.rrect(g, hx, hy, 12, 12, 6, c(qh ? Draw.alpha(accent, 0.55f) : 0x2EFFFFFF));
+            text(g, "?", hx + 6 - this.font.width("?") / 2, hy + 2, qh ? 0xFFFFFFFF : Theme.textDim());
+            hits.add(new Hit(hx - 2, hy - 2, 16, 16, T_HELP, m, 0, true));
+            if (qh) {
+                tip = m.description;
+                tipX = hx + 6;
+                tipY = cy;
             }
             hits.add(new Hit(cx, cy, colW, rowH, T_ROW, m, 0, true));
         }
         return ((shown.size() + 1) / 2) * (rowH + gap);
+    }
+
+    private void drawTip(GuiGraphics g, int px, int py, int pw) {
+        List<String> lines = new ArrayList<>();
+        StringBuilder cur = new StringBuilder();
+        for (String word : tip.split(" ")) {
+            String test = cur.length() == 0 ? word : cur + " " + word;
+            if (this.font.width(test) > 170 && cur.length() > 0) {
+                lines.add(cur.toString());
+                cur.setLength(0);
+                cur.append(word);
+            } else {
+                cur.setLength(0);
+                cur.append(test);
+            }
+        }
+        if (cur.length() > 0) lines.add(cur.toString());
+        int tw = 0;
+        for (String l : lines) tw = Math.max(tw, this.font.width(l));
+        int w = tw + 14, h = lines.size() * 10 + 8;
+        int x = Mth.clamp(tipX - w / 2, px + 4, px + pw - w - 4);
+        int y = tipY - h - 5;
+        if (y < py + 36) y = tipY + 27;
+        Draw.rrect(g, x - 1, y - 1, w + 2, h + 2, 6, c(0x30FFFFFF));
+        Draw.rrect(g, x, y, w, h, 6, c(0xF807080B));
+        for (int i = 0; i < lines.size(); i++) text(g, lines.get(i), x + 7, y + 4 + i * 10, Theme.text());
     }
 
     private void toggle(GuiGraphics g, int x, int y, float a, int accent) {
@@ -268,6 +310,15 @@ public class ClickGuiScreen extends Screen {
         text(g, m.description, x + 2, y0 + 22, Theme.textDim());
 
         int ry = y0 + 38;
+        int ph = m.previewHeight();
+        if (ph > 0) {
+            if (y0 + 34 + ph > listY && y0 + 34 < listY + listH) {
+                g.enableScissor(x, Math.max(listY, y0 + 34), x + w, Math.min(listY + listH, y0 + 34 + ph));
+                m.drawPreview(g, x, y0 + 34, w, ph, fade);
+                g.disableScissor();
+            }
+            ry = y0 + 34 + ph + 6;
+        }
         for (Setting st : m.settings()) {
             int rh = rowHeight(st);
             Draw.rrect(g, x, ry, w, rh - 3, 6, c(Draw.alpha(Theme.card(), Theme.opacity())));

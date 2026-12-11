@@ -60,4 +60,22 @@ public final class Draw {
         }
         g.fill(x, y + r, x + w, y + h - r, color);
     }
+
+    public static void circle(GuiGraphics g, float cx, float cy, float r, int color) {
+        int ir = Math.max(1, Math.round(r));
+        rrect(g, Math.round(cx) - ir, Math.round(cy) - ir, ir * 2, ir * 2, ir, color);
+    }
+
+    /** Мягкая светящаяся точка из трёх кругов. */
+    public static void glowDot(GuiGraphics g, float cx, float cy, float r, int argb, float a) {
+        circle(g, cx, cy, r * 2.4f, alpha(argb, a * 0.14f));
+        circle(g, cx, cy, r * 1.6f, alpha(argb, a * 0.32f));
+        circle(g, cx, cy, r, alpha(argb, a));
+    }
+
+    /** Детерминированное «случайное» число 0..1 по индексу. */
+    public static double rand(int k) {
+        double v = Math.sin(k * 12.9898) * 43758.5453;
+        return v - Math.floor(v);
+    }
 }

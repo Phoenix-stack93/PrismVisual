@@ -9,6 +9,7 @@ import dev.prism.setting.ModeSetting;
 import dev.prism.setting.NumSetting;
 import dev.prism.util.Draw;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.world.entity.LivingEntity;
@@ -87,6 +88,52 @@ public class TargetEspFeature extends Feature {
             }
             default -> {
             }
+        }
+    }
+
+    @Override
+    public int previewHeight() {
+        return 84;
+    }
+
+    @Override
+    public void drawPreview(GuiGraphics g, int x, int y, int w, int h, float fade) {
+        Draw.rrect(g, x, y, w, h, 6, Draw.alpha(0xFF0A0B0F, fade));
+        int cx = x + w / 2, base = y + h - 12;
+        Draw.rrect(g, cx - 6, base - 34, 12, 34, 3, Draw.alpha(0xFF2A2D3A, fade));
+        Draw.rrect(g, cx - 5, base - 45, 10, 10, 2, Draw.alpha(0xFF2A2D3A, fade));
+        double t = (System.currentTimeMillis() % 100000L) / 1000.0;
+        float sp = speed.f(), rad = radius.f();
+        int pts = points.i();
+        int n = mode.is("Orbit") ? 3 : pts;
+        for (int k = 0; k < n; k++) {
+            double a, px, py;
+            switch (mode.get()) {
+                case "Halo" -> {
+                    a = t * 2.0 * sp + k * Math.PI * 2 / n;
+                    px = cx + Math.cos(a) * 11 * rad;
+                    py = base - 50 + Math.sin(a) * 3.5 * rad;
+                }
+                case "Orbit" -> {
+                    a = t * 1.8 * sp + k * Math.PI * 2 / n;
+                    px = cx + Math.cos(a) * 17 * rad;
+                    py = base - 24 + Math.sin(t * 1.2 * sp + k * 2) * 12 + Math.sin(a) * 4 * rad;
+                }
+                case "Spiral" -> {
+                    a = t * 2.4 * sp + (k % 2) * Math.PI;
+                    double lift = (k * 1.0 / n) * 0.0;
+                    px = cx + Math.cos(a) * 14 * rad;
+                    py = base - 40 * (0.5 + 0.5 * Math.sin(t * 0.9 * sp + k * 0.12)) + Math.sin(a) * 4 * rad - lift;
+                }
+                default -> {
+                    a = t * 2.0 * sp + k * Math.PI * 2 / n;
+                    px = cx + Math.cos(a) * 15 * rad;
+                    py = base - 38 * (0.5 + 0.5 * Math.sin(t * 1.4 * sp)) + Math.sin(a) * 5 * rad;
+                }
+            }
+            float depth = (float) ((Math.sin(a) + 1) / 2);
+            int col = rainbow.get() ? Draw.hsv((float) (t * 0.4 + k * 0.04), 0.75f, 1f) : color.argb();
+            Draw.glowDot(g, (float) px, (float) py, 1.2f + depth * 1.4f, col, fade * (0.3f + 0.7f * depth));
         }
     }
 }
