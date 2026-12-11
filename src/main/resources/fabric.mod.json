@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "prismvisuals",
+  "version": "${version}",
+  "name": "Prism Visuals",
+  "description": "Client-side visual mod: combat visuals, render tweaks, HUD and cosmetics. Purely visual, no gameplay changes.",
+  "authors": ["Prism"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.prism.PrismClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.17.3",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
