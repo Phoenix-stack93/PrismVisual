@@ -17,6 +17,6 @@ public class InterfaceFeature extends Feature {
     public final NumSetting guiScale = add(new NumSetting("Menu scale", 1.0, 0.6, 1.6, 0.05));
 
     public InterfaceFeature() {
-        super("Interface", "Theme, accent color, rainbow, opacity and scale", Category.COSMETIC, true);
+        super("Interface", "Menu theme, accent color, rainbow, opacity and scale", Category.SETTINGS, true);
     }
 }

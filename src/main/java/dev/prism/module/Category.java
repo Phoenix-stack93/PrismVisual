@@ -1,14 +1,18 @@
 package dev.prism.module;
 
 public enum Category {
-    COMBAT("Combat Visuals"),
-    RENDER("Render"),
-    HUD("HUD"),
-    COSMETIC("Cosmetic");
+    VISUALS("Visuals", true),
+    COMBAT("Combat", true),
+    HUD("HUD", true),
+    UTILITIES("Utilities", true),
+    SETTINGS("Settings", false);
 
     public final String title;
+    /** Показывать ли вкладку в верхней панели. */
+    public final boolean tab;
 
-    Category(String title) {
+    Category(String title, boolean tab) {
         this.title = title;
+        this.tab = tab;
     }
 }
