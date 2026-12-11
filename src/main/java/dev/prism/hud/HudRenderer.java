@@ -15,7 +15,9 @@ public final class HudRenderer {
         if (mc.options.hideGui) return;
         for (int i = 0; i < ModuleManager.ALL.size(); i++) {
             Feature f = ModuleManager.ALL.get(i);
-            if (f instanceof HudFeature h && h.isEnabled()) h.render(g, mc);
+            if (!f.isEnabled()) continue;
+            f.overlay(g, mc);
+            if (f instanceof HudFeature h) h.render(g, mc);
         }
     }
 }

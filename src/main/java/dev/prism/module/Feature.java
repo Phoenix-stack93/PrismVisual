@@ -3,6 +3,8 @@ package dev.prism.module;
 import com.google.gson.JsonObject;
 import dev.prism.config.ConfigManager;
 import dev.prism.setting.Setting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -64,6 +66,14 @@ public abstract class Feature {
 
     public void toggle() {
         setEnabled(!enabled);
+    }
+
+    /** Вызывается каждый клиентский тик, пока модуль включён и мир загружен. */
+    public void onTick(Minecraft mc) {
+    }
+
+    /** Рисование поверх экрана (вспышки и т.п.), пока модуль включён. */
+    public void overlay(GuiGraphics g, Minecraft mc) {
     }
 
     protected void onEnable() {

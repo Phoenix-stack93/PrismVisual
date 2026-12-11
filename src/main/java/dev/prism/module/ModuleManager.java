@@ -3,6 +3,8 @@ package dev.prism.module;
 import dev.prism.module.impl.CoordsFeature;
 import dev.prism.module.impl.FpsFeature;
 import dev.prism.module.impl.InterfaceFeature;
+import dev.prism.module.impl.KillEffectsFeature;
+import dev.prism.module.impl.TargetEspFeature;
 import dev.prism.module.impl.ModuleListFeature;
 
 import java.util.ArrayList;
@@ -20,6 +22,8 @@ public final class ModuleManager {
     public static void init() {
         if (!ALL.isEmpty()) return;
         INTERFACE = register(new InterfaceFeature());
+        register(new KillEffectsFeature());
+        register(new TargetEspFeature());
         register(new FpsFeature());
         register(new CoordsFeature());
         register(new ModuleListFeature());
